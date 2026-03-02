@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Siswa Asrama PPLP</title>
+    <style>
+        /* --- Reset & Base Styles --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        h1, h2 { color: #2c3e50; margin-bottom: 15px; }
+        
+        /* Header Container */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto 20px auto;
+        }
+
+        h1.main-title {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 0;
+            font-size: 1.8rem;
+        }
+
+        /* Live Clock */
+        #liveClock {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* --- Container Utama --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* --- Form Styles --- */
+        form, .filter-section, .chart-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            transition: transform 0.2s;
+        }
+
+        form:hover { transform: translateY(-2px); }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            padding: 12px;
+            width: 100%;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        /* --- Buttons --- */
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .btn-submit { background: linear-gradient(to right, #667eea, #764ba2); color: white; width: 100%; }
+        .btn-submit:hover { background: linear-gradient(to right, #5a6fd1, #653d8f); }
+
+        .btn-download { background: linear-gradient(to right, #11998e, #38ef7d); color: white; margin-left: 10px; }
+        .btn-download:hover { background: linear-gradient(to right, #0f8a80, #2dcf66); }
+
+        .btn-delete { 
+            background-color: #ff6b6b; 
+            color: white; 
+            padding: 6px 12px; 
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+        .btn-delete:hover { background-color: #ee5253; }
+
+        .btn-edit { 
+            background-color: #3498db; 
+            color: white; 
+            padding: 6px 12px; 
+            font-size: 0.8rem;
+        }
+        .btn-edit:hover { background-color: #2980b9; }
+
+        .btn-cancel {
+            background-color: #95a5a6;
+            color: white;
+            padding: 12px 24px;
+            margin-left: 10px;
+            display: none; /* Hidden by default */
+        }
+
+        /* --- Table Styles --- */
+        .table-wrapper {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        
+        th {
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f1f2f6; }
+
+        /* --- Status Badges --- */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+        .status-hadir { background-color: #2ecc71; box-shadow: 0 2px 5px rgba(46, 204, 113, 0.4); }
+        .status-sakit { background-color: #e74c3c; box-shadow: 0 2px 5px rgba(231, 76, 60, 0.4); }
+        .status-dispen { background-color: #f39c12; box-shadow: 0 2px 5px rgba(243, 156, 18, 0.4); }
+
+        /* --- Login Page Styles --- */
+        #loginPage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card h2 { color: #667eea; margin-bottom: 30px; }
+        
+        .login-img { width: 80px; margin-bottom: 20px; border-radius: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        .error { color: #e74c3c; margin-top: 10px; font-size: 0.9rem; }
+
+        /* --- File Upload --- */
+        #uploadDokumen { display: none; border: 2px dashed #ccc; padding: 10px; }
+        #labelDokumen { color: #e74c3c; font-weight: bold; display: none; }
+
+        /* --- Chart --- */
+        canvas { max-height: 400px; }
+        
+        /* Action Buttons Container */
+        .action-buttons { display: flex; gap: 5px; }
+
+        /* Waktu Column Style */
+        .time-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #667eea;
+            background-color: #f0f4ff;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+    </style>
+    
+    <!-- Library html2pdf dan Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Halaman Login -->
+    <div id="loginPage">
+        <div class="login-card">
+            <img src="https://dispora.jabarprov.go.id/motto-logo.png" alt="Logo" class="login-img">
+            <h2>Login Absensi</h2>
+            <form id="loginForm">
+                <input type="text" id="username" placeholder="Username" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="btn-submit">Masuk</button>
+                <div id="errorMessage" class="error"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Konten Utama -->
+    <div id="mainContent" style="display: none;">
+        <div class="header-container">
+            <h1 class="main-title">🏆 SISTEM ABSEN SISWA ASRAMA PPLP DISPORA JABAR</h1>
+            <div id="liveClock">00:00:00</div>
+        </div>
+
+        <div class="container">
+            <!-- Form Absensi -->
+            <form id="absensiForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <label for="namaSiswa">Nama Siswa</label>
+                        <input type="text" id="namaSiswa" placeholder="Nama Lengkap" required>
+                    </div>
+                    <div>
+                        <label for="kelas">Kelas</label>
+                        <input type="text" id="kelas" placeholder="Contoh: X IPA 1">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <label for="cabor">Cabang Olahraga (Cabor)</label>
+                        <input type="text" id="cabor" placeholder="Contoh: Silat, Renang">
+                    </div>
+                    <div>
+                        <label for="status">Status Kehadiran</label>
+                        <select id="status" required>
+                            <option value="">-- Pilih Status --</option>
+                            <option value="Hadir">✅ Hadir</option>
+                            <option value="Sakit">🤒 Sakit</option>
+                            <option value="Dispen">📝 Dispen</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="uploadDokumen" id="labelDokumen">📎 Upload Bukti (Surat Sakit/Izin) - Wajib untuk Sakit/Dispen</label>
+                <input type="file" id="uploadDokumen" accept=".jpg,.jpeg,.png,.pdf">
+
+                <div style="display: flex; align-items: center;">
+                    <button type="submit" id="submitBtn" class="btn-submit" style="width: auto; margin-top: 10px;">+ Tambah Absensi</button>
+                    <button type="button" id="cancelBtn" class="btn-cancel">Batal Edit</button>
+                </div>
+            </form>
+
+            <!-- Filter & Tombol Download -->
+            <div class="filter-section" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label for="filterKelas" style="margin:0;">Filter Kelas:</label>
+                    <select id="filterKelas" style="margin:0; width: 200px;">
+                        <option value="">Semua Kelas</option>
+                    </select>
+                </div>
+                <div>
+                    <button id="downloadPdfBtn" class="btn-download">⬇ Download PDF</button>
+                </div>
+            </div>
+
+            <!-- Grafik -->
+            <div class="chart-container">
+                <h2>📊 Grafik Kehadiran Siswa</h2>
+                <canvas id="attendanceChart"></canvas>
+            </div>
+
+            <!-- Tabel Data -->
+            <div class="table-wrapper">
+                <table id="absensiTable">
+                    <thead>
+                        <tr>
+                            <th>Nama Siswa</th>
+                            <th>Kelas</th>
+                            <th>Status</th>
+                            <th>Cabor</th>
+                            <th>Tanggal</th>
+                            <th>Waktu Input</th> <!-- Kolom Waktu Baru -->
+                            <th>Dokumen</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="absensiBody">
+                        <!-- Data di sini -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Fungsi Jam Real-Time ---
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateString = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            const clockElement = document.getElementById('liveClock');
+            if (clockElement) {
+                clockElement.innerHTML = `📅 ${dateString} <br> 🕒 ${timeString}`;
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock(); // Initial call
+
+        // --- Sistem Login & Absensi ---
+        const loginForm = document.getElementById('loginForm');
+        const loginPage = document.getElementById('loginPage');
+        const mainContent = document.getElementById('mainContent');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Akun Default
+        const validUsername = 'disporajabar';
+        const validPassword = 'JABARJUARA';
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === validUsername && password === validPassword) {
+                loginPage.style.display = 'none';
+                mainContent.style.display = 'block';
+                initializeAbsensi();
+            } else {
+                errorMessage.textContent = 'Username atau password salah!';
+            }
+        });
+
+        function initializeAbsensi() {
+            const form = document.getElementById('absensiForm');
+            const tableBody = document.getElementById('absensiBody');
+            const downloadBtn = document.getElementById('downloadPdfBtn');
+            const filterKelas = document.getElementById('filterKelas');
+            const statusSelect = document.getElementById('status');
+            const uploadInput = document.getElementById('uploadDokumen');
+            const labelDokumen = document.getElementById('labelDokumen');
+            const chartCanvas = document.getElementById('attendanceChart');
+            const submitBtn = document.getElementById('submitBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+
+            let absensiData = JSON.parse(localStorage.getItem('absensi')) || [];
+            let attendanceChart;
+            let editIndex = null; // Menyimpan index data yang sedang diedit
+
+            // Load data awal
+            renderTable();
+            updateFilterOptions();
+            updateChart();
+
+            // Toggle Upload File
+            statusSelect.addEventListener('change', function() {
+                if (statusSelect.value === 'Sakit' || statusSelect.value === 'Dispen') {
+                    uploadInput.style.display = 'block';
+                    labelDokumen.style.display = 'block';
+                    if (editIndex === null) uploadInput.required = true;
+                } else {
+                    uploadInput.style.display = 'none';
+                    labelDokumen.style.display = 'none';
+                    uploadInput.required = false;
+                }
+            });
+
+            // Tombol Batal Edit
+            cancelBtn.addEventListener('click', function() {
+                resetForm();
+            });
+
+            // Submit Form (Tambah atau Edit)
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const namaSiswa = document.getElementById('namaSiswa').value;
+                const kelas = document.getElementById('kelas').value;
+                const status = document.getElementById('status').value;
+                const cabor = document.getElementById('cabor').value;
+                const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                
+                const currentData = editIndex !== null ? absensiData[editIndex] : null;
+                const finalTanggal = currentData ? currentData.tanggal : tanggal;
+                const finalWaktu = currentData ? currentData.waktu : waktu; // Pertahankan waktu asli saat edit
+
+                let dokumen = currentData ? currentData.dokumen : null;
+                
+                if (uploadInput.files[0]) {
+                    const file = uploadInput.files[0];
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        dokumen = { name: file.name, data: event.target.result };
+                        saveData(namaSiswa, kelas, status, cabor, finalTanggal, finalWaktu, dokumen);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    saveData(namaSiswa, kelas, status, cabor, finalTanggal, finalWaktu, dokumen);
+                }
+            });
+
+            function saveData(namaSiswa, kelas, status, cabor, tanggal, waktu, dokumen) {
+                const absensiItem = { namaSiswa, kelas, status, cabor, tanggal, waktu, dokumen };
+
+                if (editIndex !== null) {
+                    // Mode Edit
+                    absensiData[editIndex] = absensiItem;
+                    editIndex = null;
+                    cancelBtn.style.display = 'none';
+                    submitBtn.textContent = '+ Tambah Absensi';
+                    submitBtn.style.background = '';
+                } else {
+                    // Mode Tambah Baru
+                    absensiData.push(absensiItem);
+                }
+
+                localStorage.setItem('absensi', JSON.stringify(absensiData));
+                
+                // Update UI secara Real-Time
+                renderTable();
+                updateFilterOptions();
+                updateChart();
+                resetForm();
+            }
+
+            // Fungsi Render Tabel
+            function renderTable() {
+                tableBody.innerHTML = '';
+                const selectedKelas = filterKelas.value;
+                const filteredData = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+
+                filteredData.forEach((item, index) => {
+                    const originalIndex = absensiData.indexOf(item);
+                    const row = tableBody.insertRow();
+                    
+                    row.insertCell(0).textContent = item.namaSiswa;
+                    row.insertCell(1).textContent = item.kelas || '-';
+                    
+                    // Status Cell dengan Warna
+                    const statusCell = row.insertCell(2);
+                    const badge = document.createElement('span');
+                    badge.className = `status-badge status-${item.status.toLowerCase()}`;
+                    badge.textContent = item.status;
+                    statusCell.appendChild(badge);
+
+                    row.insertCell(3).textContent = item.cabor;
+                    row.insertCell(4).textContent = item.tanggal;
+                    
+                    // Kolom Waktu Input
+                    const waktuCell = row.insertCell(5);
+                    const timeSpan = document.createElement('span');
+                    timeSpan.className = 'time-cell';
+                    timeSpan.innerHTML = `<i class="far fa-clock"></i> ${item.waktu}`;
+                    waktuCell.appendChild(timeSpan);
+                    
+                    // Dokumen
+                    const dokumenCell = row.insertCell(6);
+                    if (item.dokumen) {
+                        const link = document.createElement('a');
+                        link.href = item.dokumen.data;
+                        link.download = item.dokumen.name;
+                        link.innerHTML = '📎 ' + item.dokumen.name;
+                        link.style.color = '#667eea';
+                        link.style.fontWeight = 'bold';
+                        link.style.fontSize = '0.85rem';
+                        dokumenCell.appendChild(link);
+                    } else {
+                        dokumenCell.textContent = '-';
+                        dokumenCell.style.color = '#999';
+                    }
+                    
+                    // Aksi (Edit & Hapus)
+                    const actionCell = row.insertCell(7);
+                    const actionDiv = document.createElement('div');
+                    actionDiv.className = 'action-buttons';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.textContent = 'Edit';
+                    editBtn.className = 'btn-edit';
+                    editBtn.onclick = function() { loadDataForEdit(originalIndex); };
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = 'Hapus';
+                    deleteBtn.className = 'btn-delete';
+                    deleteBtn.onclick = function() { deleteRow(originalIndex); };
+
+                    actionDiv.appendChild(editBtn);
+                    actionDiv.appendChild(deleteBtn);
+                    actionCell.appendChild(actionDiv);
+                });
+            }
+
+            // Fungsi Load Data untuk Edit
+            function loadDataForEdit(index) {
+                const item = absensiData[index];
+                
+                document.getElementById('namaSiswa').value = item.namaSiswa;
+                document.getElementById('kelas').value = item.kelas;
+                document.getElementById('cabor').value = item.cabor;
+                document.getElementById('status').value = item.status;
+                
+                statusSelect.dispatchEvent(new Event('change'));
+
+                editIndex = index;
+                
+                submitBtn.textContent = '✏ Update Data';
+                submitBtn.style.background = 'linear-gradient(to right, #3498db, #2980b9)';
+                cancelBtn.style.display = 'inline-block';
+                
+                document.querySelector('form').scrollIntoView({behavior: 'smooth'});
+            }
+
+            function deleteRow(index) {
+                if(confirm('Yakin ingin menghapus data ini?')) {
+                    absensiData.splice(index, 1);
+                    localStorage.setItem('absensi', JSON.stringify(absensiData));
+                    renderTable();
+                    updateFilterOptions();
+                    updateChart();
+                }
+            }
+
+            function resetForm() {
+                form.reset();
+                uploadInput.style.display = 'none';
+                labelDokumen.style.display = 'none';
+                uploadInput.required = false;
+                editIndex = null;
+                submitBtn.textContent = '+ Tambah Absensi';
+                submitBtn.style.background = '';
+                cancelBtn.style.display = 'none';
+            }
+
+            function updateFilterOptions() {
+                const kelasSet = new Set(absensiData.map(item => item.kelas).filter(k => k));
+                const currentFilter = filterKelas.value;
+                
+                filterKelas.innerHTML = '<option value="">Semua Kelas</option>';
+                kelasSet.forEach(kelas => {
+                    const option = document.createElement('option');
+                    option.value = kelas;
+                    option.textContent = kelas;
+                    filterKelas.appendChild(option);
+                });
+                
+                if (currentFilter && [...kelasSet].includes(currentFilter)) {
+                    filterKelas.value = currentFilter;
+                }
+                
+                updateChart();
+            }
+
+            filterKelas.addEventListener('change', function() {
+                renderTable();
+                updateChart();
+            });
+
+            function updateChart() {
+                const selectedKelas = filterKelas.value;
+                const dataToChart = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+                
+                const studentStats = {};
+                dataToChart.forEach(item => {
+                    if (!studentStats[item.namaSiswa]) {
+                        studentStats[item.namaSiswa] = { Hadir: 0, Sakit: 0, Dispen: 0 };
+                    }
+                    studentStats[item.namaSiswa][item.status]++;
+                });
+                
+                const labels = Object.keys(studentStats);
+                const hadirData = labels.map(name => studentStats[name].Hadir);
+                const sakitData = labels.map(name => studentStats[name].Sakit);
+                const dispenData = labels.map(name => studentStats[name].Dispen);
+                
+                if (attendanceChart) attendanceChart.destroy();
+                
+                attendanceChart = new Chart(chartCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Hadir', data: hadirData, backgroundColor: '#2ecc71', borderRadius: 5 },
+                            { label: 'Sakit', data: sakitData, backgroundColor: '#e74c3c', borderRadius: 5 },
+                            { label: 'Dispen', data: dispenData, backgroundColor: '#f39c12', borderRadius: 5 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        animation: {
+                            duration: 1000, // Animasi halus 1 detik
+                            easing: 'easeOutQuart'
+                        },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: true, text: selectedKelas ? `Statistik Kehadiran: ${selectedKelas}` : 'Statistik Kehadiran Semua Siswa' }
+                        }
+                    }
+                });
+            }
+
+            downloadBtn.addEventListener('click', function() {
+                const selectedKelas = filterKelas.value;
+                const filteredData = selectedKelas ? absensiData.filter(item => item.kelas === selectedKelas) : absensiData;
+                
+                const element = document.createElement('div');
+                let htmlContent = `<h2 style="text-align:center; color:#333;">Laporan Absensi Asrama ${selectedKelas ? selectedKelas : 'PPLP JABAR'}</h2>`;
+                htmlContent += `<p style="text-align:center; color:#666; margin-bottom:20px;">Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>`;
+                htmlContent += `<table style="width:100%; border-collapse: collapse; font-size:12px;">
+                    <thead style="background:#667eea; color:white;">
+                        <tr>
+                            <th style="padding:8px; border:1px solid #ddd;">Nama</th>
+                            <th style="padding:8px; border:1px solid #ddd;">Kelas</th>
+                            <th style="padding:8px; border:1px solid #ddd;">Status</th>
+                            <th style="padding:8px; border:1px solid #ddd;">Cabor</th>
+                            <th style="padding:8px; border:1px solid #ddd;">Tanggal</th>
+                            <th style="padding:8px; border:1px solid #ddd;">Waktu Input</th>
+                        </tr>
+                    </thead><tbody>`;
+                
+                filteredData.forEach(item => {
+                    htmlContent += `<tr>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.namaSiswa}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.kelas}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.status}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.cabor}</td>
+                        <td style="padding:8px; border:1px solid #ddd;">${item.tanggal}</td>
+                        <td style="padding:8px; border:1px solid #ddd; font-weight:bold;">${item.waktu}</td>
+                    </tr>`; 
+                });
+                htmlContent += `</tbody></table>`;
+                
+                element.innerHTML = htmlContent;
+                
+                const opt = {
+                    margin: 0.5,
+                    filename: `Absensi_Asrama_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+                };
+                
+                html2pdf().set(opt).from(element).save();
+            });
+        }
+    </script>
+</body>
+</html>
